@@ -29,7 +29,14 @@ jobs:
         uses: github/codeql-action/init@v4.39.5
         with:
           languages: ${{ matrix.language }}
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v4.39.5
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+      # Autobuild uses Maven 3.8, which is too old for some of our plugins
+      - name: Build
+        run: mvn -B clean package -DskipTests
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4.39.5
